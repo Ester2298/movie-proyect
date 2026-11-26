@@ -1,0 +1,13 @@
+﻿{
+    "id":  2,
+    "titulo":  "Interstellar",
+    "genero":  "Ciencia ficci�n",
+    "anio":  2014,
+    "duracion":  169,
+    "directorId":  1,
+    "director":  {
+                     "id":  1,
+                     "nombre":  "Christopher Nolan",
+                     "nacionalidad":  "Brit�nica"
+                 }
+}

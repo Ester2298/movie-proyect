@@ -1,0 +1,24 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Director {
+  id           Int        @id @default(autoincrement())
+  nombre       String
+  nacionalidad String
+  peliculas    Pelicula[]
+}
+
+model Pelicula {
+  id         Int      @id @default(autoincrement())
+  titulo     String
+  genero     String
+  anio       Int
+  duracion   Int?
+  directorId Int
+  director   Director @relation(fields: [directorId], references: [id])
+}
