@@ -13,7 +13,7 @@ const app = express();
 // 2. Habilitar CORS para React (puertos 5173 y 4173)
 app.use(
   cors({
-    origin: ["http://localhost:5173", "http://localhost:4173"],
+    origin: ["http://localhost:5173", "http://localhost:4173", "https://movie-proyect-frontend.onrender.com"],
   })
 );
 
