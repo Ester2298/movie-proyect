@@ -10,10 +10,14 @@ const prisma = require("./lib/prisma");
 
 const app = express();
 
-// 2. Habilitar CORS para React (puertos 5173 y 4173)
+// 2. Habilitar CORS para React (puertos 5173 y 4173 y producción en Render)
 app.use(
   cors({
-    origin: ["http://localhost:5173", "http://localhost:4173", "https://movie-proyect-frontend.onrender.com"],
+    origin: [
+      "http://localhost:5173",
+      "http://localhost:4173",
+      "https://movie-proyect-frontend.onrender.com",
+    ],
   })
 );
 
@@ -27,6 +31,18 @@ app.get("/", (req, res) => {
     mensaje: "Bienvenido a MovieAPI",
     estado: "Servidor funcionando",
   });
+});
+
+app.get("/api/health", async (req, res, next) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.status(200).json({
+      estado: "ok",
+      entorno: process.env.NODE_ENV || "development",
+    });
+  } catch (error) {
+    next(error);
+  }
 });
 
 app.get("/api/estado-db", async (req, res) => {
@@ -50,6 +66,22 @@ app.get("/api/estado-db", async (req, res) => {
 app.use((req, res) => {
   res.status(404).json({
     error: "Ruta no encontrada",
+  });
+});
+
+// Manejador centralizado de errores (sin exponer trazas en producción)
+app.use((err, req, res, next) => {
+  const statusCode = err.status || err.statusCode || 500;
+  const esProduccion = process.env.NODE_ENV === "production";
+
+  console.error("Error en la aplicación:", err.message);
+
+  res.status(statusCode).json({
+    error:
+      esProduccion && statusCode === 500
+        ? "Error interno del servidor"
+        : err.message || "Error interno del servidor",
+    ...(esProduccion ? {} : { detalle: err.stack }),
   });
 });
 
